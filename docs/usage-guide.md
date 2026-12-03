@@ -1,0 +1,56 @@
+# Usage guide
+
+This guide explains how to install the skill suite in Claude Code and run either the full landing page workflow or individual phases.
+
+## Installation
+
+### Option 1. Project-local skills (recommended for teams)
+
+Copy the `.claude/skills/` directory into the root of your target repository:
+
+```bash
+cp -R .claude/skills /path/to/your-project/.claude/skills
+```
+
+Commit `.claude/skills/` so every team member using Claude Code discovers the skills automatically.
+
+### Option 2. Global Claude Code skills
+
+Copy the six skill directories into your personal Claude Code skills folder (`~/.claude/skills/`):
+
+```bash
+cp -R .claude/skills/* ~/.claude/skills/
+```
+
+### Option 3. Plugin manifest
+
+Use [.claude-plugin/plugin.json](../.claude-plugin/plugin.json) when loading this repository directly as a Claude Code plugin bundle.
+
+## Running the full workflow
+
+Invoke the orchestrator skill with your product context and any constraints (existing stack, brand colors, target audience):
+
+```text
+Use landing-page-playbook to build a landing page for MetricPulse, a latency
+monitoring CLI for Postgres teams. Primary goal: CLI install. Existing repo
+uses Astro and CSS Modules.
+```
+
+Claude will run Phases 1 through 5 in order, writing each phase artifact under `docs/lp/` in your target repository and verifying the live rendered page before finishing.
+
+## Running individual phases
+
+You can invoke any phase skill directly when updating an existing landing page:
+
+- **Rewrite weak copy:** "Run `lp-discovery-and-copy` on our current homepage and tighten the hero, proof strip, and FAQ."
+- **Fix generic visual design:** "Run `lp-art-direction` to replace our default card layout and establish a cohesive editorial visual system."
+- **Add meaningful interactivity:** "Run `lp-interaction-and-motion` to design an interactive pricing estimator and scroll reveal choreography."
+- **Audit before launch:** "Run `lp-verify-and-polish` against `http://localhost:3000` and produce `docs/lp/verification-report.md`."
+
+## Validating changes to this repository
+
+After editing any skill or documentation file, run the containerized validator:
+
+```bash
+docker compose run --rm validate
+```

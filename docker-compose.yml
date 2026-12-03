@@ -1,0 +1,8 @@
+services:
+  validate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/workspace:ro
+    working_dir: /workspace

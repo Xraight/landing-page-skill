@@ -1,0 +1,13 @@
+{
+  "name": "landing-page-playbook",
+  "version": "1.0.0",
+  "description": "Stack-agnostic Claude Code skill suite for designing, building, and verifying high-impact, visually polished, interactive landing pages.",
+  "skills": [
+    ".claude/skills/landing-page-playbook",
+    ".claude/skills/lp-discovery-and-copy",
+    ".claude/skills/lp-art-direction",
+    ".claude/skills/lp-interaction-and-motion",
+    ".claude/skills/lp-build-architecture",
+    ".claude/skills/lp-verify-and-polish"
+  ]
+}
