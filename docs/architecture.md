@@ -8,6 +8,11 @@ This repository implements a modular, progressive-disclosure skill suite for Cla
 2. **Artifact-driven handoffs.** Phases write concrete specs into `docs/lp/` inside the target project. This keeps decisions inspectable, prevents drift between copy, design tokens, and code, and lets the user re-run a single phase without starting over.
 3. **Stack-agnostic execution.** Phases 1 through 3 and Phase 5 depend only on web fundamentals (HTML semantics, CSS tokens, WCAG contrast, GPU-composited motion, Core Web Vitals). Phase 4 inspects the target repository and adapts to React, Next.js, Astro, Vue, Svelte, or vanilla HTML/CSS/JS.
 4. **Structural validation.** [scripts/validate-skills.mjs](../scripts/validate-skills.mjs) enforces frontmatter schema, directory-to-manifest parity, byte limits, and link integrity automatically in Docker and CI.
+5. **Three-layer visual verification.** Phase 5 separates objective browser geometry from subjective visual critique:
+   - **Layer 1 (Deterministic DOM and geometry probe).** [scripts/verify-visual.mjs](../scripts/verify-visual.mjs) runs headless Chromium inside [docker/visual-verifier.Dockerfile](../docker/visual-verifier.Dockerfile) across 1440px, 768px, and 375px (`deviceScaleFactor: 2`), checking overflow, overlaps, clipped text, heading ratios, WCAG contrast, broken images, mobile touch targets, and `prefers-reduced-motion: reduce`.
+   - **Layer 2 (Calibrated Vision Critic).** An independent read-only reviewer inspects `audit-visual/report.json` plus clean and bounding-box annotated screenshots against five observable axes defined in [critic-protocol.md](../.claude/skills/lp-verify-and-polish/references/critic-protocol.md).
+   - **Layer 3 (Bounded Critic-Builder loop).** Patches run up to three iterations with mandatory Layer 1 re-verification and early exit on regression or non-convergence.
+   - **Self-test.** [scripts/test-visual-verifier.mjs](../scripts/test-visual-verifier.mjs) proves the probe passes on a clean fixture and catches all 7 seeded defect categories on a broken fixture.
 
 ## Phase flow
 

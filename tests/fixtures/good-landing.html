@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MetricPulse — Postgres latency monitoring</title>
+    <style>
+      :root {
+        --bg-canvas: #f8f7f4;
+        --bg-surface: #ffffff;
+        --ink-primary: #141413;
+        --ink-secondary: #4a4a46;
+        --accent: #0f5132;
+        --accent-ink: #ffffff;
+        --border: #d8d5ce;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        background: var(--bg-canvas);
+        color: var(--ink-primary);
+      }
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      header {
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-surface);
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 72px;
+        gap: 16px;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 18px;
+        color: var(--ink-primary);
+        text-decoration: none;
+        padding: 10px 4px;
+      }
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 12px 22px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: 600;
+      }
+      section {
+        padding: 72px 0;
+      }
+      h1 {
+        font-size: clamp(2.25rem, 5vw, 3.75rem);
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        margin: 0 0 20px;
+      }
+      h2 {
+        font-size: clamp(1.5rem, 3vw, 2.25rem);
+        line-height: 1.2;
+        margin: 0 0 16px;
+      }
+      p {
+        max-width: 62ch;
+        color: var(--ink-secondary);
+        margin: 0 0 24px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 24px;
+      }
+      .card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 24px;
+      }
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 32px 0;
+        color: var(--ink-secondary);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <nav aria-label="Primary">
+          <a class="brand" href="#top">MetricPulse</a>
+          <a class="cta" href="#install">Install CLI</a>
+        </nav>
+      </div>
+    </header>
+    <main id="top">
+      <section id="hero">
+        <div class="container">
+          <h1>Spot slow Postgres queries in seconds</h1>
+          <p>
+            MetricPulse streams live query latency straight to your terminal with
+            zero database agents and minimal overhead.
+          </p>
+          <a class="cta" href="#install">Start monitoring</a>
+        </div>
+      </section>
+      <section id="features">
+        <div class="container">
+          <h2>Built for production debugging</h2>
+          <div class="grid">
+            <article class="card">
+              <h3>Live plan diffs</h3>
+              <p>Compare execution plans before and after every migration.</p>
+            </article>
+            <article class="card">
+              <h3>Zero lock impact</h3>
+              <p>Reads query stats asynchronously without touching table locks.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="container">
+        <p>MetricPulse CLI documentation and status.</p>
+      </div>
+    </footer>
+  </body>
+</html>

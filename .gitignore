@@ -1,4 +1,5 @@
 .DS_Store
 node_modules/
 .audit/
+audit-visual/
 todo.md

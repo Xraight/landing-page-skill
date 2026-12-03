@@ -20,3 +20,12 @@ jobs:
 
       - name: Validate skill manifests, frontmatter, sizes, and links
         run: node scripts/validate-skills.mjs
+
+  test-visual-verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run visual verifier self-test in Docker
+        run: docker compose run --rm test-visual-verifier

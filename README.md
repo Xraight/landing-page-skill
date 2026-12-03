@@ -25,16 +25,28 @@ Use the landing-page-playbook skill to build a landing page for [product descrip
 
 For full installation steps, partial-workflow invocations, and customization tips, read [docs/usage-guide.md](./docs/usage-guide.md). For system design and artifact contracts, read [docs/architecture.md](./docs/architecture.md).
 
-## Validation
+## Validation and visual verification
 
-Run the structural validator inside Docker without installing host dependencies:
+Run the structural skill validator inside Docker without installing host dependencies:
 
 ```bash
 docker compose run --rm validate
 ```
 
-The validator script [scripts/validate-skills.mjs](./scripts/validate-skills.mjs) checks plugin manifest sync, YAML frontmatter (`name` and `description`), progressive disclosure byte limits (under 24,000 bytes per `SKILL.md`), and every relative markdown link.
+Run the Playwright visual verifier self-test (proves the probe passes on [good-landing.html](./tests/fixtures/good-landing.html) and catches all 7 seeded defect categories on [broken-landing.html](./tests/fixtures/broken-landing.html)):
+
+```bash
+docker compose run --rm test-visual-verifier
+```
+
+Audit any running landing page with the containerized Playwright probe (Layer 1 deterministic geometry/contrast checks + Layer 2 annotated screenshots for the Vision Critic):
+
+```bash
+docker compose run --rm verify-visual --url http://host.docker.internal:3000 --out ./audit-visual
+```
+
+The validator script [scripts/validate-skills.mjs](./scripts/validate-skills.mjs) checks plugin manifest sync, YAML frontmatter (`name` and `description`), progressive disclosure byte limits (under 24,000 bytes per `SKILL.md`), and every relative markdown link. The visual probe [scripts/verify-visual.mjs](./scripts/verify-visual.mjs) checks horizontal overflow, broken images, console/HTTP errors, sibling overlaps, clipped text, heading scale, WCAG contrast, mobile touch targets, and `prefers-reduced-motion: reduce`.
 
 ## CI/CD
 
-[.github/workflows/validate-skills.yml](./.github/workflows/validate-skills.yml) runs `node scripts/validate-skills.mjs` automatically on pushes and pull requests to `main`.
+[.github/workflows/validate-skills.yml](./.github/workflows/validate-skills.yml) runs `node scripts/validate-skills.mjs` and `docker compose run --rm test-visual-verifier` automatically on pushes and pull requests to `main`.

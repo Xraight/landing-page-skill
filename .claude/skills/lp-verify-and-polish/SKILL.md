@@ -1,41 +1,38 @@
 ---
 name: lp-verify-and-polish
 description: >-
-  Phase 5 of the landing page playbook. Verifies the live rendered landing page
-  across desktop, tablet, and mobile viewports, audits accessibility, contrast,
-  interactive modules, reduced motion, and Core Web Vitals, and writes
-  docs/lp/verification-report.md. Use before declaring any landing page done.
+  Phase 5 of the landing page playbook. Runs a three-layer visual verification
+  workflow (Dockerized Playwright DOM/geometry/contrast probe, independent
+  calibrated Vision Critic on annotated screenshots, and bounded Critic-Builder
+  repair loop) and writes docs/lp/verification-report.md. Use before declaring
+  any landing page done.
 ---
 
 # Landing page verification and polish
 
-Prove the landing page works in a real browser before shipping. Code inspection, passing linters, and green builds do not verify visual craft, responsive layout, or interactive behavior.
+Prove the landing page works and looks cohesive in a real browser before shipping. Code inspection, passing linters, and green builds do not verify layout geometry, contrast, visual hierarchy, or interactive behavior.
 
 ## Inputs
 
-Start the project's local preview or production build server, and keep `docs/lp/copy-deck.md`, `docs/lp/design-system.md`, and `docs/lp/interaction-spec.md` open as the verification baseline.
+Start the target project's local preview or production build server, and keep `docs/lp/copy-deck.md`, `docs/lp/design-system.md`, and `docs/lp/interaction-spec.md` open as the verification baseline.
 
 ## Procedure
 
-1. **Inspect live rendered viewports.** Open the running page in a real browser or headless browser tool (Playwright, Puppeteer, or browser automation) at three widths:
-   - Desktop: `1440 x 900`
-   - Tablet: `768 x 1024`
-   - Mobile: `375 x 812`
-   Check for zero horizontal overflow (`document.documentElement.scrollWidth <= window.innerWidth`), clean above-the-fold composition, readable type scale, and intact images.
-2. **Test every interactive control live.**
-   - Click and operate every CTA, navigation anchor, mobile drawer, tablist, slider, calculator, accordion, and form.
-   - Verify form validation, loading state, and confirmation feedback.
-   - Confirm zero console errors, zero uncaught exceptions, and zero failed network requests (4xx/5xx) on load and during interaction.
-3. **Run keyboard and accessibility checks.**
-   - Tab through the entire page from top to bottom. Verify visible `:focus-visible` outlines, logical focus order, working skip link, and `Escape` dismissal for drawers or dialogs.
-   - Verify single `<h1>`, non-skipped heading levels, non-empty `alt` text on meaningful images, and contrast ratios (>= 4.5:1 body, >= 3:1 large text and UI controls).
-4. **Verify reduced motion and performance.**
-   - Emulate `prefers-reduced-motion: reduce` and confirm all content renders cleanly without stuck `opacity: 0` elements or distracting loops.
-   - Measure or audit Core Web Vitals targets (LCP < 2.5s, CLS < 0.1, INP < 200ms) using Lighthouse or browser performance traces when available.
-5. **Run the anti-slop and quality rubric.** Score the live page against [verification-rubric.md](./references/verification-rubric.md) and [anti-slop-checklist.md](../landing-page-playbook/references/anti-slop-checklist.md).
-6. **Fix defects and re-verify.** Fix every blocking issue found in steps 1 through 5, then rerun the failed checks until they pass.
-7. **Write the report.** Record exact commands run, viewports checked, metrics observed, and pass/fail status in `docs/lp/verification-report.md` matching [gate-artifacts.md](../landing-page-playbook/references/gate-artifacts.md).
+1. **Run Layer 1 deterministic visual probe in Docker.** Execute the containerized Playwright verifier against the running preview server (use `host.docker.internal` when the server runs on the host):
+   ```bash
+   docker compose run --rm verify-visual --url http://host.docker.internal:3000 --out ./audit-visual
+   ```
+   The probe renders `1440x900`, `768x1024`, and `375x812` at `deviceScaleFactor: 2`, checks horizontal overflow, broken images, console and HTTP errors, sibling overlaps, clipped text, `h1/body` scale ratio, WCAG contrast, mobile touch targets, and `prefers-reduced-motion: reduce`, and writes `audit-visual/report.json` plus clean and annotated PNG screenshots.
+2. **Fix all Layer 1 blocking defects first.** Do not invoke a Vision Critic while `report.json` reports deterministic geometry, contrast, or runtime failures. Patch the code and rerun Step 1 until exit code is `0`.
+3. **Test interactive controls and keyboard navigation live.**
+   - Operate every CTA, navigation anchor, mobile drawer, tablist, slider, calculator, accordion, and form.
+   - Tab through the entire page verifying visible `:focus-visible` outlines, logical focus order, working skip link, and `Escape` dismissal.
+4. **Run Layer 2 and Layer 3 independent Vision Critic loop.** Follow [critic-protocol.md](./references/critic-protocol.md).
+   - Dispatch an independent read-only Critic with `audit-visual/report.json`, the clean and annotated screenshots (`desktop-fold.png`, `desktop-annotated.png`, `mobile-fold.png`, `mobile-annotated.png`), `docs/lp/design-system.md`, and [anti-slop-checklist.md](../landing-page-playbook/references/anti-slop-checklist.md).
+   - Apply concrete fixes for every blocking Critic defect, rerun Step 1 to prevent regressions, and repeat up to 3 rounds maximum.
+5. **Audit Core Web Vitals and rubric.** Check the remaining polish criteria in [verification-rubric.md](./references/verification-rubric.md) (LCP < 2.5s, CLS < 0.1, INP < 200ms, metadata, and Open Graph tags).
+6. **Write the report.** Record exact commands run, `report.json` summary, Critic rounds, viewports checked, and pass/fail status in `docs/lp/verification-report.md` matching [gate-artifacts.md](../landing-page-playbook/references/gate-artifacts.md).
 
 ## Exit gate
 
-The landing page is ready to ship only when all blocking criteria in [verification-rubric.md](./references/verification-rubric.md) pass with live evidence recorded in `docs/lp/verification-report.md`.
+The landing page is ready to ship only when Layer 1 exits `0`, the independent Vision Critic returns `PASS` with zero blocking defects, and all blocking criteria in [verification-rubric.md](./references/verification-rubric.md) pass with live evidence in `docs/lp/verification-report.md`.

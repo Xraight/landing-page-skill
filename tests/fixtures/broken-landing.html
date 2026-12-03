@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Broken Landing Fixture</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        font-size: 16px;
+        background: #ffffff;
+        color: #111111;
+      }
+      /* Seeded defect 1: Horizontal overflow */
+      .overflow-banner {
+        width: 1800px;
+        padding: 16px;
+        background: #eeeeee;
+      }
+      /* Seeded defect 2: Weak H1 ratio (18px vs 16px body = 1.125x < 1.75x) */
+      h1 {
+        font-size: 18px;
+        margin: 16px;
+      }
+      /* Seeded defect 3: Low WCAG contrast (#c8c8c8 on #ffffff = 1.67:1 < 4.5:1) */
+      .low-contrast {
+        color: #c8c8c8;
+        background: #ffffff;
+        margin: 16px;
+      }
+      /* Seeded defect 4: Overlapping siblings */
+      .overlap-wrap {
+        position: relative;
+        height: 120px;
+        margin: 16px;
+      }
+      .box-a,
+      .box-b {
+        position: absolute;
+        width: 220px;
+        height: 60px;
+        padding: 8px;
+      }
+      .box-a {
+        top: 0;
+        left: 0;
+        background: #dbeafe;
+      }
+      .box-b {
+        top: 15px;
+        left: 20px;
+        background: #fde68a;
+      }
+      /* Seeded defect 5: Tiny mobile touch target */
+      .tiny-cta {
+        display: inline-block;
+        width: 20px;
+        height: 18px;
+        font-size: 10px;
+        background: #111111;
+        color: #ffffff;
+        text-decoration: none;
+        margin: 16px;
+      }
+      /* Seeded defect 6: Section stuck at opacity 0 under reduced motion */
+      .stuck-hidden {
+        opacity: 0;
+        padding: 40px 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="overflow-banner">
+        <h1>Weak heading scale</h1>
+        <p class="low-contrast">This body text fails WCAG contrast badly.</p>
+        <!-- Seeded defect 7: Broken image -->
+        <img src="/does-not-exist.png" alt="Broken visual" width="200" height="100" />
+        <a class="tiny-cta" href="#go">Go</a>
+      </section>
+      <section class="overlap-wrap">
+        <div class="box-a">First overlapping card</div>
+        <div class="box-b">Second overlapping card</div>
+      </section>
+      <section class="stuck-hidden">
+        <h2>Invisible section</h2>
+        <p>This section never revealed under prefers-reduced-motion.</p>
+      </section>
+    </main>
+  </body>
+</html>
