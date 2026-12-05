@@ -4,7 +4,16 @@ This guide explains how to install the skill suite in Claude Code and run either
 
 ## Installation
 
-### Option 1. Project-local skills (recommended for teams)
+### Option 1. Claude Code marketplace (recommended)
+
+Register this repository as a marketplace catalog in Claude Code using [.claude-plugin/marketplace.json](../.claude-plugin/marketplace.json) and install the plugin:
+
+```bash
+/plugin marketplace add Xraight/landing-page-skill
+/plugin install landing-page-playbook@landing-page-skill
+```
+
+### Option 2. Project-local skills (for teams)
 
 Copy the `.claude/skills/` directory into the root of your target repository:
 
@@ -14,7 +23,7 @@ cp -R .claude/skills /path/to/your-project/.claude/skills
 
 Commit `.claude/skills/` so every team member using Claude Code discovers the skills automatically.
 
-### Option 2. Global Claude Code skills
+### Option 3. Global Claude Code skills
 
 Copy the six skill directories into your personal Claude Code skills folder (`~/.claude/skills/`):
 
@@ -22,9 +31,13 @@ Copy the six skill directories into your personal Claude Code skills folder (`~/
 cp -R .claude/skills/* ~/.claude/skills/
 ```
 
-### Option 3. Plugin manifest
+### Option 4. Local plugin directory
 
-Use [.claude-plugin/plugin.json](../.claude-plugin/plugin.json) when loading this repository directly as a Claude Code plugin bundle.
+Load this repository directly without copying files via [.claude-plugin/plugin.json](../.claude-plugin/plugin.json):
+
+```bash
+claude --plugin-dir /path/to/landing-page-skill
+```
 
 ## Running the full workflow
 

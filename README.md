@@ -4,7 +4,7 @@ A stack-agnostic Claude Code skill suite for designing, building, and verifying 
 
 ## What is included
 
-The suite contains one orchestrator skill and five sequential phase skills under [.claude/skills/](./.claude/skills/), packaged with a Claude Code plugin manifest at [.claude-plugin/plugin.json](./.claude-plugin/plugin.json).
+The suite contains one orchestrator skill and five sequential phase skills under [.claude/skills/](./.claude/skills/), packaged with a Claude Code plugin manifest at [.claude-plugin/plugin.json](./.claude-plugin/plugin.json) and a marketplace catalog at [.claude-plugin/marketplace.json](./.claude-plugin/marketplace.json).
 
 | Phase | Skill | Purpose | Gate artifact |
 | :--- | :--- | :--- | :--- |
@@ -17,7 +17,14 @@ The suite contains one orchestrator skill and five sequential phase skills under
 
 ## Quick start
 
-Copy `.claude/skills/` into your target repository (or install the repo as a Claude Code plugin), then prompt Claude:
+Install directly in Claude Code via the marketplace catalog:
+
+```bash
+/plugin marketplace add Xraight/landing-page-skill
+/plugin install landing-page-playbook@landing-page-skill
+```
+
+Or copy `.claude/skills/` into your target repository, then prompt Claude:
 
 ```text
 Use the landing-page-playbook skill to build a landing page for [product description].

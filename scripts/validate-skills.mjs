@@ -16,6 +16,7 @@ import path from "node:path";
 const ROOT = process.cwd();
 const SKILLS_DIR = path.join(ROOT, ".claude", "skills");
 const PLUGIN_MANIFEST = path.join(ROOT, ".claude-plugin", "plugin.json");
+const MARKETPLACE_MANIFEST = path.join(ROOT, ".claude-plugin", "marketplace.json");
 const MAX_SKILL_BYTES = 24_000;
 
 const errors = [];
@@ -136,6 +137,42 @@ function main() {
       manifest = JSON.parse(fs.readFileSync(PLUGIN_MANIFEST, "utf8"));
     } catch (err) {
       fail(`.claude-plugin/plugin.json: invalid JSON (${err.message})`);
+    }
+  }
+
+  // 1b. Validate marketplace manifest
+  if (!fs.existsSync(MARKETPLACE_MANIFEST)) {
+    fail("Missing .claude-plugin/marketplace.json");
+  } else {
+    try {
+      const marketplace = JSON.parse(fs.readFileSync(MARKETPLACE_MANIFEST, "utf8"));
+      if (!marketplace.name || typeof marketplace.name !== "string") {
+        fail(".claude-plugin/marketplace.json: missing string `name`");
+      }
+      if (!marketplace.owner || typeof marketplace.owner.name !== "string" || !marketplace.owner.name.trim()) {
+        fail(".claude-plugin/marketplace.json: missing `owner.name`");
+      }
+      if (!Array.isArray(marketplace.plugins) || marketplace.plugins.length === 0) {
+        fail(".claude-plugin/marketplace.json: `plugins` must be a non-empty array");
+      } else {
+        for (const entry of marketplace.plugins) {
+          if (!entry.name || !entry.source) {
+            fail(".claude-plugin/marketplace.json: each plugin entry requires `name` and `source`");
+            continue;
+          }
+          const resolvedSource = path.resolve(ROOT, entry.source);
+          if (!fs.existsSync(resolvedSource)) {
+            fail(`.claude-plugin/marketplace.json: plugin source does not exist "${entry.source}"`);
+          }
+          if (resolvedSource === ROOT && manifest && manifest.name && entry.name !== manifest.name) {
+            fail(
+              `.claude-plugin/marketplace.json: root plugin name "${entry.name}" must match plugin.json name "${manifest.name}"`
+            );
+          }
+        }
+      }
+    } catch (err) {
+      fail(`.claude-plugin/marketplace.json: invalid JSON (${err.message})`);
     }
   }
 

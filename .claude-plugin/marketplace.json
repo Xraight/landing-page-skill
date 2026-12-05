@@ -1,0 +1,31 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "landing-page-skill",
+  "owner": {
+    "name": "Xraight"
+  },
+  "metadata": {
+    "description": "Stack-agnostic Claude Code skill suite for designing, building, and verifying high-impact, visually polished, interactive landing pages.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "landing-page-playbook",
+      "source": "./",
+      "version": "1.0.0",
+      "description": "Stack-agnostic Claude Code skill suite for designing, building, and verifying high-impact, visually polished, interactive landing pages.",
+      "author": {
+        "name": "Xraight"
+      },
+      "category": "development",
+      "keywords": [
+        "landing-page",
+        "design-system",
+        "copywriting",
+        "ui-ux",
+        "visual-verification"
+      ],
+      "homepage": "https://github.com/Xraight/landing-page-skill"
+    }
+  ]
+}
